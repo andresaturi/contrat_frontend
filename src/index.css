@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --cor-primaria: #022674;
+  --cor-secundaria: #1e40af;
+}
+
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu,
+    Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+a {
+  text-decoration: none;
+}
+
+.bg-empresa {
+  background-color: var(--cor-primaria);
+}
+
+.bg-empresa:hover {
+  background-color: var(--cor-secundaria);
+}
+
+.bg-empresa-gradient {
+  background: linear-gradient(
+    to right,
+    var(--cor-primaria),
+    var(--cor-secundaria)
+  );
+}
+
+.color-text{
+  color: var(--cor-primaria)
+}
+
