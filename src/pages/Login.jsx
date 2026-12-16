@@ -31,7 +31,15 @@ export default function Login() {
       // opcional (se ainda usa axios direto)
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
 
-      navigate("/admin");
+      if (user.tipo === "admin") {
+          navigate("/admin");
+      } else if (user.tipo === "candidato") {
+          navigate("/candidaturas");
+      } else if (user.tipo === "superadmin") {
+          navigate("/superadmin/parceiros");
+      } else {
+          navigate("/");
+      }
     } catch (error) {
         toast.error("Usuário ou senha inválidos");
     }finally {

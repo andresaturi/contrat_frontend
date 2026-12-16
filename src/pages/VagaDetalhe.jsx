@@ -331,7 +331,7 @@ export default function VagaDetalhe() {
 
           <div className="text-xs font-medium text-slate-400 bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center gap-2">
             <Calendar className="w-4 h-4 text-slate-400 flex-shrink-0" />
-            <span className="truncate">Link permanente de divulgação: <strong className="text-slate-600 break-all">{urlDaVaga}</strong></span>
+            <span className="truncate">Link da Vaga: <strong className="text-slate-600 break-all">{urlDaVaga}</strong></span>
           </div>
         </div>
       </div>

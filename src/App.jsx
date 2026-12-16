@@ -23,10 +23,13 @@ import ConfiguracoesEmpresa from "./pages/admin/AdminConfiguracoes";
 import api from "./services/api.jsx";
 import Dashboard from "./pages/admin/Dashboard.jsx";
 import ParceiroRegister from "./pages/ParceiroRegister.jsx";
+import CandidatoRoute from "./routes/CandidatoRoute";
+import MeusAnuncios from "./pages/anuncios/MeusAnuncios";
+import AnunciosPublicos from "./pages/anuncios/AnunciosPublicos";
+import PlanosAnuncio from "./pages/anuncios/PlanosAnuncio";
+import PagamentoSucesso from "./pages/anuncios/PagamentoSucesso";
 
 export const VagasContext = React.createContext();
-
-const STORAGE_KEY = "contrat_jobs_v1";
 
 export default function App() {
   
@@ -59,11 +62,6 @@ export default function App() {
 
   const ctx = useMemo(() => ({ vagas, setVagas }), [vagas]);
   
-  function InitAxios() {
-    const { setLoading } = useLoading();
-    setupInterceptors(setLoading);
-    return null;
-  }
   return (
     <VagasContext.Provider value={ctx}>
       <div className="flex flex-col min-h-screen">
@@ -129,6 +127,26 @@ export default function App() {
               </SuperAdminRoute>
             }
           />
+          <Route
+              path="/anuncios"
+              element={<AnunciosPublicos />}
+          />
+          <Route
+              path="/meus-anuncios"
+              element={
+                  <CandidatoRoute>
+                      <MeusAnuncios />
+                  </CandidatoRoute>
+              }
+          />
+          <Route
+              path="/anuncios/:uuid/planos"
+              element={<PlanosAnuncio />}
+          />
+          <Route
+                path="/pagamento/sucesso"
+                element={<PagamentoSucesso />}
+            />
           </Routes>
         </main>
         <Footer />

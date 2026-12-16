@@ -38,6 +38,12 @@ export default function ConfiguracoesEmpresa() {
   const [candidaturaWhats, setCandidaturaWhats] = useState("");
   const [sobre, setSobre] = useState("");
   const [documento, setDocumento] = useState("");
+  const [accessToken, setAccessToken] = useState("");
+  const [publicKey, setPublicKey] = useState("");
+  const [integracaoConfigurada, setIntegracaoConfigurada] = useState(false);
+  const [integracaoAtiva, setIntegracaoAtiva] = useState(true);
+  const [mostrarToken, setMostrarToken] = useState(false);
+  const [salvandoIntegracao, setSalvandoIntegracao] = useState(false);
 
   const [corPrimaria, setCorPrimaria] = useState("#2563eb");
   const [corSecundaria, setCorSecundaria] = useState("#1e40af");
@@ -63,10 +69,19 @@ export default function ConfiguracoesEmpresa() {
       setEstado(data.cidade.estado.uf || "");
       setCandidaturaWhats(data.candidatura_whats ? 1 : 0);  
       setSobre(data.sobre || "");    
-      setDocumento(maskCpfCnpj(data.documento) || "");    
+      setDocumento(maskCpfCnpj(data.documento) || "");  
+        
 
       setCorPrimaria(data.cor_primaria || "#2563eb");
       setCorSecundaria(data.cor_secundaria || "#1e40af");
+
+      const { data: integracao } = await api.get(
+          "/admin/empresa/integracao-mercadopago"
+      );
+
+      setIntegracaoConfigurada(integracao.configurado);
+      setPublicKey(integracao.public_key || "");
+      setIntegracaoAtiva(integracao.ativo);
     } catch (error) {
       toast.error("Complete os dados da empresa para acessar as configurações");
     }finally{
@@ -139,7 +154,36 @@ export default function ConfiguracoesEmpresa() {
     } finally {
       setLoadingBtn(false);
     }
-  };  
+  }; 
+  
+  const salvarIntegracao = async () => {
+      if (!accessToken.trim()) {
+          toast.error("Informe o Access Token do Mercado Pago.");
+          return;
+      }
+
+      try {
+          setSalvandoIntegracao(true);
+
+          await api.put("/admin/empresa/integracao-mercadopago", {
+              access_token: accessToken,
+              public_key: publicKey,
+              ativo: integracaoAtiva,
+          });
+
+          setAccessToken("");
+          setIntegracaoConfigurada(true);
+
+          toast.success("Integração Mercado Pago salva com sucesso.");
+      } catch (error) {
+          toast.error(
+              error.response?.data?.message ||
+              "Erro ao salvar integração Mercado Pago."
+          );
+      } finally {
+          setSalvandoIntegracao(false);
+      }
+  };
 
   const handleCepChange = async (e) => {
 
@@ -363,6 +407,117 @@ export default function ConfiguracoesEmpresa() {
               />
             </div>
           </div>
+        </div>
+
+        {/* SEÇÃO: INTEGRAÇÕES */}
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-5">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-50">
+                <div>
+                    <h2 className="font-bold text-base text-slate-800">
+                        Integrações
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-1">
+                        Configure os serviços externos utilizados pela plataforma.
+                    </p>
+                </div>
+
+                <span className={`text-xs font-bold px-3 py-1 rounded-full ${
+                    integracaoConfigurada
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-amber-50 text-amber-700"
+                }`}>
+                    {integracaoConfigurada ? "Configurado" : "Não configurado"}
+                </span>
+            </div>
+
+            <div className="space-y-4">
+                <div>
+                    <h3 className="font-bold text-sm text-slate-800">
+                        Mercado Pago
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-1">
+                        Configure suas credenciais para receber pagamentos dos anúncios de vagas diretamente na sua conta.
+                    </p>
+                </div>
+
+                <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-500 uppercase">
+                        Access Token
+                    </label>
+
+                    <div className="flex gap-2">
+                        <input
+                            type={mostrarToken ? "text" : "password"}
+                            value={accessToken}
+                            onChange={(e) => setAccessToken(e.target.value)}
+                            placeholder={
+                                integracaoConfigurada
+                                    ? "Informe um novo token para substituir o atual"
+                                    : "APP_USR-..."
+                            }
+                            autoComplete="new-password"
+                            className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-slate-50/30 focus:bg-white focus:border-slate-300"
+                        />
+
+                        <button
+                            type="button"
+                            onClick={() => setMostrarToken(!mostrarToken)}
+                            className="px-4 rounded-xl border border-slate-200 text-sm font-medium text-slate-600"
+                        >
+                            {mostrarToken ? "Ocultar" : "Mostrar"}
+                        </button>
+                    </div>
+
+                    <p className="text-xs text-slate-400">
+                        Por segurança, o token salvo nunca será exibido novamente.
+                    </p>
+                </div>
+
+                <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-500 uppercase">
+                        Public Key
+                    </label>
+
+                    <input
+                        type="text"
+                        value={publicKey}
+                        onChange={(e) => setPublicKey(e.target.value)}
+                        placeholder="APP_USR-..."
+                        className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-slate-50/30 focus:bg-white focus:border-slate-300"
+                    />
+                </div>
+
+                <label className="flex items-center justify-between gap-4 p-4 bg-slate-50 rounded-xl">
+                    <div>
+                        <span className="text-sm font-bold text-slate-800">
+                            Integração ativa
+                        </span>
+                        <p className="text-xs text-slate-500">
+                            Permitir a utilização do Mercado Pago nos pagamentos.
+                        </p>
+                    </div>
+
+                    <input
+                        type="checkbox"
+                        checked={integracaoAtiva}
+                        onChange={(e) => setIntegracaoAtiva(e.target.checked)}
+                        className="w-5 h-5 accent-emerald-600"
+                    />
+                </label>
+
+                <div className="flex justify-end">
+                    <button
+                        type="button"
+                        onClick={salvarIntegracao}
+                        disabled={salvandoIntegracao}
+                        className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold disabled:opacity-50"
+                    >
+                        {salvandoIntegracao
+                            ? "Salvando..."
+                            : "Salvar integração"}
+                    </button>
+                </div>
+            </div>
         </div>
 
         {/* SEÇÃO 3: IDENTIDADE VISUAL E QUEM SOMOS */}

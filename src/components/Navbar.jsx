@@ -19,6 +19,7 @@ export default function Navbar() {
   const user = userRaw ? JSON.parse(userRaw) : null;
   const isAdmin = user?.tipo === 'admin';
   const isSuperAdmin = user?.tipo === 'superadmin';
+  const isCandidato = user?.tipo === "candidato";
   
   const [mobileOpen, setMobileOpen] = useState(false);
   const [open, setOpen] = useState(false);
@@ -85,6 +86,7 @@ export default function Navbar() {
               <>
                 <Link to="/" className={linkCls(pathname === "/")}>Início</Link>
                 <Link to="/vagas" className={linkCls(pathname.startsWith("/vagas"))}>Vagas</Link>
+                <Link to="/anuncios" className={linkCls(pathname.startsWith("/anuncios"))}>Anúncios</Link>
                 <Link to="/sobre" className={linkCls(pathname === "/sobre")}>Quem Somos</Link>
                 <Link to="/contato" className={linkCls(pathname === "/contato")}>Contato</Link>
               </>
@@ -116,32 +118,42 @@ export default function Navbar() {
                       <p className="text-sm font-bold text-slate-700 truncate">{user?.email}</p>
                     </div>
 
-                    {!isAdmin ? (
-                      <>
-                        <Link to="/candidato" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                          <User className="w-4 h-4 text-slate-400" /> Meus dados
-                        </Link>
-                        <Link to="/candidaturas" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                          <Briefcase className="w-4 h-4 text-slate-400" /> Minhas candidaturas
-                        </Link>
-                      </>
-                    ) : (
-                      <>
-                        <Link to="/admin" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                          <LayoutDashboard className="w-4 h-4 text-slate-400" /> Dashboard
-                        </Link>
-                        <Link to="/admin/vagas" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                          <Briefcase className="w-4 h-4 text-slate-400" /> Gerenciar Vagas
-                        </Link>
-                        <Link to="/admin/candidaturas" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                          <ShieldCheck className="w-4 h-4 text-slate-400" /> Candidaturas
-                        </Link>
-                        <Link to="/admin/configuracoes" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                          <Settings className="w-4 h-4 text-slate-400" /> Configurações
-                        </Link>
-                      </>
-                    )}
+                  {isCandidato ? (
+                    <>
+                      <Link to="/candidato" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                        <User className="w-4 h-4 text-slate-400" />
+                        Meus dados
+                      </Link>
 
+                      <Link to="/candidaturas" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                        <Briefcase className="w-4 h-4 text-slate-400" />
+                        Minhas candidaturas
+                      </Link>
+
+                      <Link to="/meus-anuncios" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                        <Briefcase className="w-4 h-4 text-slate-400" />
+                        Meus anúncios
+                      </Link>
+                    </>
+                  ) : isAdmin ? (
+                    <>
+                      <Link to="/admin" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                        <LayoutDashboard className="w-4 h-4 text-slate-400" /> Dashboard
+                      </Link>
+
+                      <Link to="/admin/vagas" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                        <Briefcase className="w-4 h-4 text-slate-400" /> Gerenciar Vagas
+                      </Link>
+
+                      <Link to="/admin/candidaturas" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                        <ShieldCheck className="w-4 h-4 text-slate-400" /> Candidaturas
+                      </Link>
+
+                      <Link to="/admin/configuracoes" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                        <Settings className="w-4 h-4 text-slate-400" /> Configurações
+                      </Link>
+                    </>
+                  ) : null}                    
                     <div className="border-t border-slate-100 mt-1.5 pt-1">
                       <button
                         onClick={handleLogout}
@@ -206,12 +218,13 @@ export default function Navbar() {
                   <Link to="/admin/candidaturas" className="block py-2.5 px-3 rounded-xl text-white/80 hover:bg-white/10 text-sm">Candidaturas</Link>
                   <Link to="/admin/configuracoes" className="block py-2.5 px-3 rounded-xl text-white/80 hover:bg-white/10 text-sm">Configurações</Link>
                 </>
-              ) : (
+              ) : isCandidato ? (
                 <>
                   <Link to="/candidato" className="block py-2.5 px-3 rounded-xl text-white/80 hover:bg-white/10 text-sm">Meus Dados</Link>
                   <Link to="/candidaturas" className="block py-2.5 px-3 rounded-xl text-white/80 hover:bg-white/10 text-sm">Minhas Candidaturas</Link>
+                  <Link to="/meus-anuncios" className="block py-2.5 px-3 rounded-xl text-white/80 hover:bg-white/10 text-sm">Meus anúncios</Link>
                 </>
-              )}
+              ) : null}
 
               <button
                 onClick={handleLogout}
