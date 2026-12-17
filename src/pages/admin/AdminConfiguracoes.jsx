@@ -44,6 +44,13 @@ export default function ConfiguracoesEmpresa() {
   const [integracaoAtiva, setIntegracaoAtiva] = useState(true);
   const [mostrarToken, setMostrarToken] = useState(false);
   const [salvandoIntegracao, setSalvandoIntegracao] = useState(false);
+  
+  const [openAIToken, setOpenAIToken] = useState("");
+  const [openAIConfigurada, setOpenAIConfigurada] = useState(false);
+  const [openAIAtiva, setOpenAIAtiva] = useState(true);
+  const [openAIPrompt, setOpenAIPrompt] = useState("");
+  const [mostrarOpenAIToken, setMostrarOpenAIToken] = useState(false);
+  const [salvandoOpenAI, setSalvandoOpenAI] = useState(false);
 
   const [corPrimaria, setCorPrimaria] = useState("#2563eb");
   const [corSecundaria, setCorSecundaria] = useState("#1e40af");
@@ -77,11 +84,20 @@ export default function ConfiguracoesEmpresa() {
 
       const { data: integracao } = await api.get(
           "/admin/empresa/integracao-mercadopago"
-      );
+      );      
 
       setIntegracaoConfigurada(integracao.configurado);
       setPublicKey(integracao.public_key || "");
       setIntegracaoAtiva(integracao.ativo);
+
+      const { data: openAI } = await api.get(
+          "/admin/empresa/integracao-openai"
+      );
+
+      setOpenAIConfigurada(openAI.configurado);
+      setOpenAIAtiva(openAI.ativo);
+      setOpenAIPrompt(openAI.prompt || "");
+
     } catch (error) {
       toast.error("Complete os dados da empresa para acessar as configurações");
     }finally{
@@ -182,6 +198,44 @@ export default function ConfiguracoesEmpresa() {
           );
       } finally {
           setSalvandoIntegracao(false);
+      }
+  };
+
+  const salvarIntegracaoOpenAI = async () => {
+      if (!openAIConfigurada && !openAIToken.trim()) {
+          toast.error("Informe sua API Key da OpenAI.");
+          return;
+      }
+
+      try {
+          setSalvandoOpenAI(true);
+
+          const dados = {
+              prompt: openAIPrompt,
+              ativo: openAIAtiva,
+          };
+
+          // Só envia uma nova chave quando o usuário informar uma.
+          if (openAIToken.trim()) {
+              dados.access_token = openAIToken.trim();
+          }
+
+          await api.put(
+              "/admin/empresa/integracao-openai",
+              dados
+          );
+
+          setOpenAIToken("");
+          setOpenAIConfigurada(true);
+
+          toast.success("Integração OpenAI salva com sucesso.");
+      } catch (error) {
+          toast.error(
+              error.response?.data?.message ||
+              "Erro ao salvar integração OpenAI."
+          );
+      } finally {
+          setSalvandoOpenAI(false);
       }
   };
 
@@ -519,6 +573,157 @@ export default function ConfiguracoesEmpresa() {
                 </div>
             </div>
         </div>
+
+        {/* INTEGRAÇÃO OPENAI */}
+        <div className="border-t border-slate-100 pt-6 space-y-4">
+
+            <div className="flex items-center justify-between gap-3">
+                <div>
+                    <h3 className="font-bold text-sm text-slate-800">
+                        OpenAI — Inteligência Artificial
+                    </h3>
+
+                    <p className="text-xs text-slate-500 mt-1">
+                        Configure a inteligência artificial utilizada
+                        nas análises de compatibilidade dos candidatos.
+                    </p>
+                </div>
+
+                <span className={`text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap ${
+                    openAIConfigurada
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-amber-50 text-amber-700"
+                }`}>
+                    {openAIConfigurada ? "Configurada" : "Não configurada"}
+                </span>
+            </div>
+
+            {/* API KEY */}
+            <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-500 uppercase">
+                    API Key
+                </label>
+
+                <div className="flex gap-2">
+                    <input
+                        type={mostrarOpenAIToken ? "text" : "password"}
+                        value={openAIToken}
+                        onChange={(e) => setOpenAIToken(e.target.value)}
+                        placeholder={
+                            openAIConfigurada
+                                ? "Informe uma nova chave para substituir a atual"
+                                : "sk-proj-..."
+                        }
+                        autoComplete="new-password"
+                        className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-slate-50/30 focus:bg-white focus:border-slate-300"
+                    />
+
+                    <button
+                        type="button"
+                        onClick={() => setMostrarOpenAIToken(!mostrarOpenAIToken)}
+                        className="px-4 rounded-xl border border-slate-200 text-sm font-medium text-slate-600"
+                    >
+                        {mostrarOpenAIToken ? "Ocultar" : "Mostrar"}
+                    </button>
+                </div>
+
+                <p className="text-xs text-slate-400">
+                    A chave é armazenada de forma criptografada e nunca
+                    será exibida novamente.
+                </p>
+            </div>
+
+            {/* PROMPT PERSONALIZADO */}
+            <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-bold text-slate-500 uppercase">
+                        Instruções de avaliação (Prompt)
+                    </label>
+
+                    <button
+                        type="button"
+                        onClick={() => setOpenAIPrompt("")}
+                        className="text-xs font-semibold text-blue-600 hover:text-blue-800"
+                    >
+                        Restaurar padrão
+                    </button>
+                </div>
+
+                <textarea
+                    value={openAIPrompt}
+                    onChange={(e) => setOpenAIPrompt(e.target.value)}
+                    rows={9}
+                    maxLength={15000}
+                    placeholder={`Você é um especialista em recrutamento e seleção.
+
+        Analise a compatibilidade entre a vaga e o currículo.
+
+        Dê mais importância para:
+        - Experiência profissional
+        - Competências técnicas
+        - Formação
+        - Certificações
+
+        Seja criterioso, imparcial e justifique sua avaliação.`}
+                    className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 bg-slate-50/30 focus:bg-white focus:border-slate-300 resize-y"
+                />
+
+                <div className="flex justify-between gap-2">
+                    <p className="text-xs text-slate-400">
+                        Deixe vazio para utilizar o prompt padrão do Recruta AI.
+                    </p>
+
+                    <span className="text-xs text-slate-400 whitespace-nowrap">
+                        {openAIPrompt.length}/15000
+                    </span>
+                </div>
+
+                <div className="bg-blue-50 border border-blue-100 rounded-xl p-3">
+                    <p className="text-xs text-blue-800">
+                        Personalize os critérios de avaliação dos candidatos.
+                        O formato do parecer e os critérios de segurança
+                        continuam sendo controlados pelo Recruta AI.
+                    </p>
+                </div>
+            </div>
+
+            {/* ATIVAR/DESATIVAR */}
+            <label className="flex items-center justify-between gap-4 p-4 bg-slate-50 rounded-xl">
+                <div>
+                    <span className="text-sm font-bold text-slate-800">
+                        Integração ativa
+                    </span>
+
+                    <p className="text-xs text-slate-500">
+                        Permitir que a plataforma utilize a OpenAI
+                        nas análises de candidatos.
+                    </p>
+                </div>
+
+                <input
+                    type="checkbox"
+                    checked={openAIAtiva}
+                    onChange={(e) => setOpenAIAtiva(e.target.checked)}
+                    className="w-5 h-5 accent-emerald-600"
+                />
+            </label>
+
+            {/* SALVAR */}
+            <div className="flex justify-end">
+                <button
+                    type="button"
+                    onClick={salvarIntegracaoOpenAI}
+                    disabled={salvandoOpenAI}
+                    className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold disabled:opacity-50"
+                >
+                    {salvandoOpenAI
+                        ? "Salvando..."
+                        : "Salvar integração OpenAI"}
+                </button>
+            </div>
+
+        </div>
+
 
         {/* SEÇÃO 3: IDENTIDADE VISUAL E QUEM SOMOS */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-6">
