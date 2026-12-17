@@ -48,7 +48,7 @@ const CandidaturaCard = React.memo(function CandidaturaCard({
           </div>
           <div>
             <h3 className="font-bold text-slate-900 tracking-tight text-base">
-              {Capitalize(c.user?.name) || "Candidato sem nome"}
+              {Capitalize(c.user?.candidato?.nome) || "Candidato sem nome"}
             </h3>
             {isDiscarded && (
               <span className="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-rose-100 text-rose-700">
@@ -127,11 +127,12 @@ const CandidaturaCard = React.memo(function CandidaturaCard({
           <button
             onClick={() => onToggleDescartar(c)}
             disabled={loadingId === candidaturaKey}
-            className={`inline-flex bg-red-500 items-center gap-1.5 px-3 py-2 rounded-xl text-white font-bold transition active:scale-[0.98] disabled:opacity-50 ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-white font-bold transition active:scale-[0.98] disabled:opacity-50 ${
               isDiscarded
-                ? "bg-emerald-600 hover:bg-red-700"
-                : "bg-slate-100 text-slate-700 border border-red-200 hover:bg-red-700"
+                ? "bg-emerald-600 hover:bg-emerald-700"
+                : "bg-red-600 hover:bg-red-700"
             }`}
+            
           >
             {loadingId === candidaturaKey ? (
               <span>Aguarde...</span>
@@ -166,7 +167,7 @@ const CandidaturaCard = React.memo(function CandidaturaCard({
     {c.parecer_i_a && (() => {
       const colors = getScoreColors(c.parecer_i_a.compatibilidade);
       return (
-        <div className="mt-5 border border-slate-100 rounded-2xl bg-slate-800 p-5 text-left text-white shadow-inner relative overflow-hidden">
+        <div className="mt-5 border border-slate-100 rounded-2xl bg-slate-700 p-5 text-left text-white shadow-inner relative overflow-hidden">
           {/* Luz de fundo decorativa artificial */}
           <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
 
