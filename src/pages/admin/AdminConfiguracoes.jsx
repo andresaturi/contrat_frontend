@@ -575,7 +575,7 @@ export default function ConfiguracoesEmpresa() {
         </div>
 
         {/* INTEGRAÇÃO OPENAI */}
-        <div className="border-t border-slate-100 pt-6 space-y-4">
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-5">
 
             <div className="flex items-center justify-between gap-3">
                 <div>

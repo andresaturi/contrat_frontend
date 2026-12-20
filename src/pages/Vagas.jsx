@@ -174,7 +174,7 @@ export default function Vagas() {
   if (loading) {
     return <Loading/>
   }
-console.log("Vagas disponíveis:", abertas);
+
   return (
     <motion.div 
       initial={{ opacity: 0 }}

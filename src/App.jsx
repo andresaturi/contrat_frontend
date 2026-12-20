@@ -24,10 +24,10 @@ import api from "./services/api.jsx";
 import Dashboard from "./pages/admin/Dashboard.jsx";
 import ParceiroRegister from "./pages/ParceiroRegister.jsx";
 import CandidatoRoute from "./routes/CandidatoRoute";
-import MeusAnuncios from "./pages/anuncios/MeusAnuncios";
-import AnunciosPublicos from "./pages/anuncios/AnunciosPublicos";
-import PlanosAnuncio from "./pages/anuncios/PlanosAnuncio";
-import PagamentoSucesso from "./pages/anuncios/PagamentoSucesso";
+import MeusServicos from "./pages/servicos/MeusServicos";
+import ServicosPublicos from "./pages/servicos/ServicosPublicos";
+import PlanosServico from "./pages/servicos/PlanosServico";
+import PagamentoSucesso from "./pages/servicos/PagamentoSucesso";
 
 export const VagasContext = React.createContext();
 
@@ -128,25 +128,29 @@ export default function App() {
             }
           />
           <Route
-              path="/anuncios"
-              element={<AnunciosPublicos />}
-          />
-          <Route
-              path="/meus-anuncios"
-              element={
-                  <CandidatoRoute>
-                      <MeusAnuncios />
-                  </CandidatoRoute>
-              }
-          />
-          <Route
-              path="/anuncios/:uuid/planos"
-              element={<PlanosAnuncio />}
-          />
-          <Route
+                path="/servicos"
+                element={<ServicosPublicos />}
+            />
+
+            <Route
+                path="/meus-servicos"
+                element={
+                    <CandidatoRoute>
+                        <MeusServicos />
+                    </CandidatoRoute>
+                }
+            />
+
+            <Route
+                path="/servicos/:uuid/planos"
+                element={<PlanosServico />}
+            />
+
+            <Route
                 path="/pagamento/sucesso"
                 element={<PagamentoSucesso />}
-            />
+            />          
+          
           </Routes>
         </main>
         <Footer />

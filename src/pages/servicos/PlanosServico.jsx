@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import anuncioVagaService from "../../services/anuncioVagaService";
+import servicoService from "../../services/servicoService";
 
 const planos = [
     {
@@ -14,13 +14,13 @@ const planos = [
         dias: 7,
         nome: "Intermediário",
         preco: 50,
-        descricao: "Mais tempo para encontrar candidatos.",
+        descricao: "Mais tempo para divulgar seu serviço.",
     },
     {
         dias: 20,
         nome: "Avançado",
         preco: 100,
-        descricao: "Amplie o alcance da sua oportunidade.",
+        descricao: "Amplie o alcance da sua divulgação.",
     },
     {
         dias: 60,
@@ -31,7 +31,7 @@ const planos = [
     },
 ];
 
-export default function PlanosAnuncio() {
+export default function PlanosServico() {
     const { uuid } = useParams();
     const navigate = useNavigate();
 
@@ -43,22 +43,30 @@ export default function PlanosAnuncio() {
         setErro("");
 
         try {
-            const resposta = await anuncioVagaService.checkout(
+            const resposta = await servicoService.checkout(
                 uuid,
                 plano.dias
             );
 
+            if (!resposta.checkout_url) {
+                throw new Error("O checkout não retornou uma URL válida.");
+            }
+
             window.location.href = resposta.checkout_url;
         } catch (error) {
-            console.error("Erro ao iniciar pagamento:", error);
+    console.log("Status:", error.response?.status);
+    console.log("Resposta:", error.response?.data);
 
-            setErro(
-                error.response?.data?.message ||
-                "Não foi possível iniciar o pagamento. Tente novamente."
-            );
-
-            setLoading(null);
-        }
+    console.table(
+        error.response?.data?.trace?.map((item, index) => ({
+            index,
+            file: item.file,
+            line: item.line,
+            function: item.function,
+            class: item.class,
+        }))
+    );
+}
     };
 
     return (
@@ -67,18 +75,19 @@ export default function PlanosAnuncio() {
 
                 <div className="mb-10 text-center">
                     <button
-                        onClick={() => navigate("/meus-anuncios")}
+                        type="button"
+                        onClick={() => navigate("/meus-servicos")}
                         className="mb-6 text-sm text-gray-500 hover:text-gray-800"
                     >
-                        ← Voltar para meus anúncios
+                        ← Voltar para meus serviços
                     </button>
 
                     <h1 className="text-3xl font-bold text-gray-900">
-                        Escolha seu plano de publicação
+                        Escolha seu plano de divulgação
                     </h1>
 
                     <p className="mt-3 text-gray-600">
-                        Selecione o período ideal para divulgar sua oportunidade.
+                        Selecione o período ideal para divulgar seu serviço.
                     </p>
                 </div>
 
@@ -128,11 +137,12 @@ export default function PlanosAnuncio() {
                                 </p>
 
                                 <p className="text-sm text-gray-500">
-                                    de publicação
+                                    de divulgação
                                 </p>
                             </div>
 
                             <button
+                                type="button"
                                 onClick={() => contratarPlano(plano)}
                                 disabled={loading !== null}
                                 className={`mt-auto w-full rounded-lg px-4 py-3 text-sm font-semibold transition ${
@@ -154,7 +164,7 @@ export default function PlanosAnuncio() {
                         Pagamento seguro processado pelo Mercado Pago.
                     </p>
                     <p className="mt-1">
-                        Seu anúncio será publicado após a confirmação do pagamento.
+                        Seu serviço será publicado após a confirmação do pagamento.
                     </p>
                 </div>
 

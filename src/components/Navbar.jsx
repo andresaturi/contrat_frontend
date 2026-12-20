@@ -86,7 +86,7 @@ export default function Navbar() {
               <>
                 <Link to="/" className={linkCls(pathname === "/")}>Início</Link>
                 <Link to="/vagas" className={linkCls(pathname.startsWith("/vagas"))}>Vagas</Link>
-                <Link to="/anuncios" className={linkCls(pathname.startsWith("/anuncios"))}>Anúncios</Link>
+                <Link to="/servicos" className={linkCls(pathname.startsWith("/servicos"))}>Serviços</Link>
                 <Link to="/sobre" className={linkCls(pathname === "/sobre")}>Quem Somos</Link>
                 <Link to="/contato" className={linkCls(pathname === "/contato")}>Contato</Link>
               </>
@@ -130,9 +130,9 @@ export default function Navbar() {
                         Minhas candidaturas
                       </Link>
 
-                      <Link to="/meus-anuncios" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                      <Link to="/meus-servicos" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
                         <Briefcase className="w-4 h-4 text-slate-400" />
-                        Meus anúncios
+                        Meus Serviços
                       </Link>
                     </>
                   ) : isAdmin ? (
