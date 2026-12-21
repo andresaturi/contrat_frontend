@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import api from "../../services/api";
 import Capitalize from "../../utils/Capitalize";
 import Loading from "../../components/Loading";
+import VagaForm from "../../components/VagaForm";
 import { 
   Plus, X, Copy, Edit2, Trash2, EyeOff, Eye, 
   Briefcase, MapPin, Layers, DollarSign, FileText 
@@ -306,156 +307,42 @@ export default function CreateVaga() {
       {/* MODAL ANIMADO */}
       <AnimatePresence>
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={closeModel}
-              className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
-            />
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
 
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-2xl bg-white rounded-xl shadow-xl border border-slate-200 flex flex-col max-h-[90vh]"
-            >
-              <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-                <div>
-                  <h2 className="text-xl font-bold text-slate-900">
-                    {editando ? "Editar Vaga" : "Cadastrar Nova Vaga"}
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">Preencha os dados abaixo detalhadamente.</p>
-                </div>
-                <button 
-                  onClick={closeModel} 
-                  className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
+                {/* Fundo */}
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    onClick={closeModel}
+                    className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
+                />
+
+                {/* Modal */}
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: 15 }}
+                    className="relative w-full max-w-2xl bg-white rounded-xl shadow-xl border border-slate-200 flex flex-col max-h-[90vh]"
                 >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
 
-              <div className="p-6 overflow-y-auto space-y-4 grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
-                <div className="md:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Título da Vaga *</label>
-                  <input className="w-full border border-slate-200 rounded-lg p-2 text-sm focus:outline-blue-500" placeholder="Ex: Desenvolvedor Fullstack" value={nova.titulo} onChange={(e) => handle("titulo", e.target.value)} />
-                </div>                 
-                
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Estado</label>
-                  <select
-                    className="w-full border border-slate-200 rounded-lg p-2 text-sm"
-                    value={nova.estado_id}
-                    onChange={(e) => carregarCidades(e.target.value)}
-                  >
-                    <option value="">Selecione</option>
-                    {estados.map((estado) => (
-                      <option key={estado.id} value={estado.id}>
-                        {estado.uf}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    {/* Cabeçalho existente */}
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Cidade</label>
-                  <select
-                    className="w-full border border-slate-200 rounded-lg p-2 text-sm"
-                    value={nova.cidade_id}
-                    onChange={(e) => handle("cidade_id", e.target.value)}
-                    disabled={!nova.estado_id}
-                  >
-                    <option value="">Selecione</option>
-                    {cidades.map((cidade) => (
-                      <option key={cidade.id} value={cidade.id}>
-                        {cidade.nome}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Área</label>
-                  <input className="w-full border border-slate-200 rounded-lg p-2 text-sm focus:outline-blue-500" placeholder="Ex: Tecnologia, RH" value={nova.area} onChange={(e) => handle("area", e.target.value)} />
-                </div>                
-
-                <div className="md:col-span-2 grid grid-cols-3 gap-2">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">Modalidade</label>
-                    <select className="w-full border border-slate-200 rounded-lg p-2 text-sm bg-white focus:outline-blue-500" value={nova.modalidade} onChange={(e) => handle("modalidade", e.target.value)}>
-                      <option>Presencial</option>
-                      <option>Híbrido</option>
-                      <option>Remoto</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">Contrato</label>
-                    <select className="w-full border border-slate-200 rounded-lg p-2 text-sm bg-white focus:outline-blue-500" value={nova.tipo} onChange={(e) => handle("tipo", e.target.value)}>
-                      <option>CLT</option>
-                      <option>PJ</option>
-                      <option>Estágio</option>
-                      <option>Temporário</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">Nível</label>
-                    <select className="w-full border border-slate-200 rounded-lg p-2 text-sm bg-white focus:outline-blue-500" value={nova.senioridade} onChange={(e) => handle("senioridade", e.target.value)}>
-                      <option>Júnior</option>
-                      <option>Pleno</option>
-                      <option>Sênior</option>
-                      <option>Liderança</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="md:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Descrição Detalhada *</label>
-                  <textarea className="w-full border border-slate-200 rounded-lg p-2 text-sm focus:outline-blue-500" placeholder="Atividades e escopo da vaga..." rows="3" value={nova.descricao} onChange={(e) => handle("descricao", e.target.value)} />
-                </div>
-
-                <div className="md:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Competências Necessárias</label>
-                  <input className="w-full border border-slate-200 rounded-lg p-2 text-sm focus:outline-blue-500" placeholder="Separadas por vírgula (Ex: React, Node, Git)" value={nova.competencias} onChange={(e) => handle("competencias", e.target.value)} />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Salário / Faixa Salarial</label>
-                  <input className="w-full border border-slate-200 rounded-lg p-2 text-sm focus:outline-blue-500" placeholder="Ex: R$ 5.000,00 ou A Combinar" value={nova.salario} onChange={(e) => handle("salario", e.target.value)} />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Benefícios</label>
-                  <input className="w-full border border-slate-200 rounded-lg p-2 text-sm focus:outline-blue-500" placeholder="Ex: VA, VR, Plano de Saúde" value={nova.beneficios} onChange={(e) => handle("beneficios", e.target.value)} />
-                </div>
-              </div>
-
-              <div className="p-4 border-t border-slate-100 flex items-center justify-end gap-2 bg-slate-50 rounded-b-xl">
-                <button
-                  type="button"
-                  onClick={closeModel}
-                  className="px-4 py-2 border border-slate-200 rounded-lg bg-white text-sm font-medium text-slate-700 hover:bg-slate-100 transition"
-                >
-                  Cancelar
-                </button>
-                <button
-                  onClick={editando ? update : add}
-                  disabled={loadingBtn}
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg shadow-sm transition disabled:opacity-50 min-w-[120px]"
-                >
-                  {loadingBtn ? (
-                    <div className="flex items-center justify-center gap-2">
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    {/* Formulário compartilhado */}
+                    <div className="p-6 overflow-y-auto">
+                        <VagaForm
+                            value={nova}
+                            onChange={handle}
+                            estados={estados}
+                            cidades={cidades}
+                            onEstadoChange={carregarCidades}
+                        />
                     </div>
-                  ) : editando ? (
-                    "Salvar Alterações"
-                  ) : (
-                    "Publicar Vaga"
-                  )}
-                </button>
-              </div>
-            </motion.div>
-          </div>
+
+                    {/* Rodapé com botões existente */}
+
+                </motion.div>
+            </div>
         )}
       </AnimatePresence>
     </div>

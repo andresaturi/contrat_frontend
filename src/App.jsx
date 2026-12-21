@@ -28,6 +28,9 @@ import MeusServicos from "./pages/servicos/MeusServicos";
 import ServicosPublicos from "./pages/servicos/ServicosPublicos";
 import PlanosServico from "./pages/servicos/PlanosServico";
 import PagamentoSucesso from "./pages/servicos/PagamentoSucesso";
+import AnunciarVaga from "./pages/vagasPublic/AnunciarVaga";
+import PlanosAnuncio from "./pages/vagasPublic/PlanosAnuncio";
+import MeusAnuncios from "./pages/vagasPublic/MeusAnuncios";
 
 export const VagasContext = React.createContext();
 
@@ -149,7 +152,32 @@ export default function App() {
             <Route
                 path="/pagamento/sucesso"
                 element={<PagamentoSucesso />}
-            />          
+            />   
+            <Route
+              path="/anunciar-vaga"
+              element={
+                  <CandidatoRoute>
+                      <AnunciarVaga />
+                  </CandidatoRoute>
+              }
+            />  
+            <Route
+              path="/anunciar-vaga/:uuid/planos"
+              element={
+                  <CandidatoRoute>
+                      <PlanosAnuncio />
+                  </CandidatoRoute>
+              }
+            /> 
+
+            <Route
+              path="/meus-anuncios"
+              element={
+                  <CandidatoRoute>
+                      <MeusAnuncios />
+                  </CandidatoRoute>
+              }
+            />    
           
           </Routes>
         </main>

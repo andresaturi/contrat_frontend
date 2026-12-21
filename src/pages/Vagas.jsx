@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Briefcase, MapPin, DollarSign, Award, Gift, X, CheckCircle2 } from "lucide-react";
+import {
+  Briefcase,
+  MapPin,
+  DollarSign,
+  Award,
+  Gift,
+  X,
+  CheckCircle2,
+  PlusCircle
+} from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -182,14 +191,25 @@ export default function Vagas() {
       className="w-full max-w-6xl mx-auto px-4 py-8 min-h-[70vh]"
     >
       {/* TÍTULO DA PÁGINA */}
-      <div className="mb-8 text-left">
-        <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
-          <span className="w-2 h-8 bg-[var(--brand)] rounded-full inline-block" />
-          Vagas disponíveis
-        </h1>
-        <p className="text-sm font-medium text-slate-500 mt-1 pl-5">
-          Encontre a oportunidade ideal para o seu perfil profissional.
-        </p>
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="text-left">
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
+            <span className="w-2 h-8 bg-[var(--brand)] rounded-full inline-block" />
+            Vagas disponíveis
+          </h1>
+
+          <p className="text-sm font-medium text-slate-500 mt-1 pl-5">
+            Encontre a oportunidade ideal para o seu perfil profissional.
+          </p>
+        </div>
+
+        <button
+          onClick={() => navigate("/anunciar-vaga")}
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--brand)] text-white font-bold text-sm shadow-sm hover:opacity-90 transition active:scale-[0.98]"
+        >
+          <PlusCircle className="w-5 h-5" />
+          Anuncie sua vaga
+        </button>
       </div>
 
       {/* LISTAGEM DE VAGAS */}
