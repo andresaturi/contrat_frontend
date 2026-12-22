@@ -134,6 +134,10 @@ export default function Navbar() {
                         <Briefcase className="w-4 h-4 text-slate-400" />
                         Meus Serviços
                       </Link>
+                      <Link to="/meus-anuncios" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                        <Briefcase className="w-4 h-4 text-slate-400" />
+                        Minhas Vagas
+                      </Link>
                     </>
                   ) : isAdmin ? (
                     <>

@@ -38,11 +38,17 @@ export default function ConfiguracoesEmpresa() {
   const [candidaturaWhats, setCandidaturaWhats] = useState("");
   const [sobre, setSobre] = useState("");
   const [documento, setDocumento] = useState("");
+
   const [accessToken, setAccessToken] = useState("");
   const [publicKey, setPublicKey] = useState("");
+  const [webhookSecret, setWebhookSecret] = useState("");
+
   const [integracaoConfigurada, setIntegracaoConfigurada] = useState(false);
+  const [webhookSecretConfigurado, setWebhookSecretConfigurado] = useState(false);
+
   const [integracaoAtiva, setIntegracaoAtiva] = useState(true);
   const [mostrarToken, setMostrarToken] = useState(false);
+  const [mostrarWebhookSecret, setMostrarWebhookSecret] = useState(false);
   const [salvandoIntegracao, setSalvandoIntegracao] = useState(false);
   
   const [openAIToken, setOpenAIToken] = useState("");
@@ -87,6 +93,9 @@ export default function ConfiguracoesEmpresa() {
       );      
 
       setIntegracaoConfigurada(integracao.configurado);
+      setWebhookSecretConfigurado(
+          integracao.webhook_secret_configurado || false
+      );
       setPublicKey(integracao.public_key || "");
       setIntegracaoAtiva(integracao.ativo);
 
@@ -173,32 +182,67 @@ export default function ConfiguracoesEmpresa() {
   }; 
   
   const salvarIntegracao = async () => {
-      if (!accessToken.trim()) {
-          toast.error("Informe o Access Token do Mercado Pago.");
-          return;
-      }
+    if (!integracaoConfigurada && !accessToken.trim()) {
+        toast.error("Informe o Access Token do Mercado Pago.");
+        return;
+    }
 
-      try {
-          setSalvandoIntegracao(true);
+    try {
+        setSalvandoIntegracao(true);
 
-          await api.put("/admin/empresa/integracao-mercadopago", {
-              access_token: accessToken,
-              public_key: publicKey,
-              ativo: integracaoAtiva,
-          });
+        const dados = {
+            public_key: publicKey,
+            ativo: integracaoAtiva,
+        };
 
-          setAccessToken("");
-          setIntegracaoConfigurada(true);
+        // Envia o Access Token somente quando informado.
+        if (accessToken.trim()) {
+            dados.access_token = accessToken.trim();
+        }
 
-          toast.success("Integração Mercado Pago salva com sucesso.");
-      } catch (error) {
-          toast.error(
-              error.response?.data?.message ||
-              "Erro ao salvar integração Mercado Pago."
-          );
-      } finally {
-          setSalvandoIntegracao(false);
-      }
+        // Envia o Webhook Secret somente quando informado.
+        if (webhookSecret.trim()) {
+            dados.webhook_secret = webhookSecret.trim();
+        }
+
+        await api.put(
+            "/admin/empresa/integracao-mercadopago",
+            dados
+        );
+
+        setAccessToken("");
+        setWebhookSecret("");
+
+        if (accessToken.trim()) {
+            setIntegracaoConfigurada(true);
+        }
+
+        if (webhookSecret.trim()) {
+            setWebhookSecretConfigurado(true);
+        }
+
+        toast.success("Integração Mercado Pago salva com sucesso.");
+
+    } catch (error) {
+        if (error.response?.status === 422) {
+            const erros = error.response.data.errors;
+
+            if (erros) {
+                Object.values(erros).flat().forEach(mensagem => {
+                    toast.error(mensagem);
+                });
+            } else {
+                toast.error(error.response.data.message);
+            }
+        } else {
+            toast.error(
+                error.response?.data?.message ||
+                "Erro ao salvar integração Mercado Pago."
+            );
+        }
+    } finally {
+        setSalvandoIntegracao(false);
+    }
   };
 
   const salvarIntegracaoOpenAI = async () => {
@@ -496,6 +540,20 @@ export default function ConfiguracoesEmpresa() {
 
                 <div className="space-y-1.5">
                     <label className="text-xs font-bold text-slate-500 uppercase">
+                        Public Key
+                    </label>
+
+                    <input
+                        type="text"
+                        value={publicKey}
+                        onChange={(e) => setPublicKey(e.target.value)}
+                        placeholder="APP_USR-..."
+                        className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-slate-50/30 focus:bg-white focus:border-slate-300"
+                    />
+                </div>
+
+                <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-500 uppercase">
                         Access Token
                     </label>
 
@@ -525,20 +583,50 @@ export default function ConfiguracoesEmpresa() {
                     <p className="text-xs text-slate-400">
                         Por segurança, o token salvo nunca será exibido novamente.
                     </p>
-                </div>
+                </div>                
 
                 <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-500 uppercase">
-                        Public Key
-                    </label>
+                    <div className="flex items-center justify-between gap-2">
+                        <label className="text-xs font-bold text-slate-500 uppercase">
+                            Webhook Secret
+                        </label>
 
-                    <input
-                        type="text"
-                        value={publicKey}
-                        onChange={(e) => setPublicKey(e.target.value)}
-                        placeholder="APP_USR-..."
-                        className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-slate-50/30 focus:bg-white focus:border-slate-300"
-                    />
+                        <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${
+                            webhookSecretConfigurado
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-amber-50 text-amber-700"
+                        }`}>
+                            {webhookSecretConfigurado ? "Configurado" : "Não configurado"}
+                        </span>
+                    </div>
+
+                    <div className="flex gap-2">
+                        <input
+                            type={mostrarWebhookSecret ? "text" : "password"}
+                            value={webhookSecret}
+                            onChange={(e) => setWebhookSecret(e.target.value)}
+                            placeholder={
+                                webhookSecretConfigurado
+                                    ? "Informe um novo segredo para substituir o atual"
+                                    : "Informe o Webhook Secret"
+                            }
+                            autoComplete="new-password"
+                            className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-slate-50/30 focus:bg-white focus:border-slate-300"
+                        />
+
+                        <button
+                            type="button"
+                            onClick={() => setMostrarWebhookSecret(!mostrarWebhookSecret)}
+                            className="px-4 rounded-xl border border-slate-200 text-sm font-medium text-slate-600"
+                        >
+                            {mostrarWebhookSecret ? "Ocultar" : "Mostrar"}
+                        </button>
+                    </div>
+
+                    <p className="text-xs text-slate-400">
+                        Utilizado para validar a autenticidade das notificações do Mercado Pago.
+                        O segredo é armazenado criptografado e nunca será exibido novamente.
+                    </p>
                 </div>
 
                 <label className="flex items-center justify-between gap-4 p-4 bg-slate-50 rounded-xl">

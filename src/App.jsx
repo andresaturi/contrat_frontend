@@ -31,6 +31,10 @@ import PagamentoSucesso from "./pages/servicos/PagamentoSucesso";
 import AnunciarVaga from "./pages/vagasPublic/AnunciarVaga";
 import PlanosAnuncio from "./pages/vagasPublic/PlanosAnuncio";
 import MeusAnuncios from "./pages/vagasPublic/MeusAnuncios";
+import PagamentoErro from "./pages/servicos/PagamentoErro";
+import PagamentoSucessoVaga from "./pages/vagasPublic/PagamentoSucesso";
+import PagamentoErroVaga from "./pages/vagasPublic/PagamentoErro";
+
 
 export const VagasContext = React.createContext();
 
@@ -149,10 +153,27 @@ export default function App() {
                 element={<PlanosServico />}
             />
 
-            <Route
-                path="/pagamento/sucesso"
+            {/* Retorno de pagamentos de serviços */}
+              <Route
+                path="/pagamento/servicos/sucesso"
                 element={<PagamentoSucesso />}
-            />   
+              />
+              <Route
+                path="/pagamento/servicos/erro"
+                element={<PagamentoErro />}
+              />
+              
+
+              {/* Retorno de pagamentos de anúncios de vagas */}
+              <Route
+                path="/pagamento/vagas/sucesso"
+                element={<PagamentoSucessoVaga />}
+              />
+              <Route
+                path="/pagamento/vagas/erro"
+                element={<PagamentoErroVaga />}
+              />
+              
             <Route
               path="/anunciar-vaga"
               element={

@@ -205,10 +205,10 @@ export default function Vagas() {
 
         <button
           onClick={() => navigate("/anunciar-vaga")}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--brand)] text-white font-bold text-sm shadow-sm hover:opacity-90 transition active:scale-[0.98]"
+          className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition shadow-sm shadow-blue-600/20 active:scale-[0.98] w-full sm:w-auto"
         >
           <PlusCircle className="w-5 h-5" />
-          Anuncie sua vaga
+          Anuncie sua vaga no portal
         </button>
       </div>
 
