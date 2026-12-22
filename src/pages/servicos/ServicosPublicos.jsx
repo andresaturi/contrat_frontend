@@ -8,7 +8,7 @@ import {
     Plus,
     RefreshCw,
 } from "lucide-react";
-import { Capitalize } from "../../utils/Capitalize";
+import Capitalize from "../../utils/Capitalize";
 
 export default function ServicosPublicos() {
     const [servicos, setServicos] = useState([]);

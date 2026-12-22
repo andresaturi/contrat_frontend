@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import api from "../../services/api";
-import { capitalize } from "../../utils/Capitalize";
+import Capitalize from "../../utils/Capitalize";
 
 export default function MeusAnuncios() {
     const navigate = useNavigate();
@@ -201,7 +201,7 @@ export default function MeusAnuncios() {
                                     <div className="flex-1 min-w-0">
                                         <div className="flex flex-wrap items-center gap-2.5">
                                             <h2 className="text-lg font-bold text-slate-900 tracking-tight group-hover:text-blue-600 transition-colors">
-                                                {capitalize(vaga.titulo)}
+                                                {Capitalize(vaga.titulo)}
                                             </h2>
 
                                             <span
