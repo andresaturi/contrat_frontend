@@ -57,11 +57,19 @@ export default function PlanosAnuncio() {
 
             if (!checkoutUrl) {
                 console.error("Resposta do checkout:", data);
-                toast.error("O pagamento foi criado, mas a URL de checkout não foi retornada.");
+
+                toast.error(
+                    "O pagamento foi criado, mas a URL de checkout não foi retornada."
+                );
+
+                setCarregando(false);
+                setPlanoSelecionado(null);
                 return;
             }
 
+            // Mantém o carregamento ativo durante o redirecionamento.
             window.location.href = checkoutUrl;
+
         } catch (error) {
             console.error("Erro ao iniciar pagamento:", error);
 
@@ -70,7 +78,7 @@ export default function PlanosAnuncio() {
                 "Não foi possível iniciar o pagamento.";
 
             toast.error(mensagem);
-        } finally {
+
             setCarregando(false);
             setPlanoSelecionado(null);
         }

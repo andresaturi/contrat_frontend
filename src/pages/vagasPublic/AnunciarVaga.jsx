@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Briefcase, ArrowLeft, ArrowRight } from "lucide-react";
@@ -19,12 +19,13 @@ const initialState = {
     descricao: "",
     competencias: "",
     salario: "",
+    salario_a_combinar: false,
     beneficios: "",
 };
 
 export default function AnunciarVaga() {
     const navigate = useNavigate();
-
+    const vagaFormRef = useRef(null);
     const [nova, setNova] = useState(initialState);
     const [estados, setEstados] = useState([]);
     const [cidades, setCidades] = useState([]);
@@ -80,19 +81,15 @@ export default function AnunciarVaga() {
     const salvarVaga = async (e) => {
         e.preventDefault();
 
-        if (
-            !nova.titulo.trim() ||
-            !nova.area.trim() ||
-            !nova.descricao.trim()
-        ) {
-            toast.error(
-                "Preencha o título, a área e a descrição da vaga."
-            );
+        // Valida os campos do componente compartilhado
+        if (!vagaFormRef.current?.validar()) {
             return;
         }
 
         try {
             setSalvando(true);
+
+            const salarioACombinar = Boolean(nova.salario_a_combinar);
 
             const payload = {
                 titulo: nova.titulo.trim(),
@@ -103,7 +100,10 @@ export default function AnunciarVaga() {
                 senioridade: nova.senioridade,
                 descricao: nova.descricao.trim(),
                 competencias: nova.competencias,
-                salario: nova.salario,
+                salario: salarioACombinar
+                    ? null
+                    : Number(nova.salario),
+                salario_a_combinar: salarioACombinar,
                 beneficios: nova.beneficios,
             };
 
@@ -112,14 +112,16 @@ export default function AnunciarVaga() {
                 payload
             );
 
-            toast.success("Vaga cadastrada! Agora escolha seu plano.");
-
             const uuid = data.vaga?.uuid || data.uuid;
 
             if (!uuid) {
-                toast.error("Vaga cadastrada, mas não foi possível identificar seu código.");
+                toast.error(
+                    "Vaga cadastrada, mas não foi possível identificar seu código."
+                );
                 return;
             }
+
+            toast.success("Vaga cadastrada! Agora escolha seu plano.");
 
             navigate(`/anunciar-vaga/${uuid}/planos`);
 
@@ -154,18 +156,15 @@ export default function AnunciarVaga() {
 
                 <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
 
-                    <div className="bg-slate-900 p-6 sm:p-8 text-white">
+                    <div className="p-6 sm:p-8 text-gray-800">
                         <div className="flex items-center gap-3 mb-3">
                             <div className="p-3 bg-white/10 rounded-xl">
                                 <Briefcase size={24} />
                             </div>
-
-                            <span className="text-sm font-medium text-slate-300">
-                                Anúncio de oportunidade
-                            </span>
+                            
                         </div>
 
-                        <h1 className="text-2xl sm:text-3xl font-bold">
+                        <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">
                             Anuncie sua vaga
                         </h1>
 
@@ -181,12 +180,14 @@ export default function AnunciarVaga() {
                         <div className="p-6 sm:p-8 space-y-6">
 
                             <VagaForm
+                                ref={vagaFormRef}
                                 value={nova}
                                 onChange={handle}
                                 estados={estados}
                                 cidades={cidades}
                                 onEstadoChange={carregarCidades}
                                 disabled={salvando}
+                                loading={salvando}
                             />
 
                             <div className="border-t border-slate-100 pt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

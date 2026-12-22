@@ -28,13 +28,13 @@ import MeusServicos from "./pages/servicos/MeusServicos";
 import ServicosPublicos from "./pages/servicos/ServicosPublicos";
 import PlanosServico from "./pages/servicos/PlanosServico";
 import PagamentoSucesso from "./pages/servicos/PagamentoSucesso";
-import AnunciarVaga from "./pages/vagasPublic/AnunciarVaga";
 import PlanosAnuncio from "./pages/vagasPublic/PlanosAnuncio";
 import MeusAnuncios from "./pages/vagasPublic/MeusAnuncios";
 import PagamentoErro from "./pages/servicos/PagamentoErro";
 import PagamentoSucessoVaga from "./pages/vagasPublic/PagamentoSucesso";
 import PagamentoErroVaga from "./pages/vagasPublic/PagamentoErro";
 import ServicoDetalhes from "./pages/servicos/ServicoDetalhes";
+import VagaFormPage from "./pages/vagas/VagaFormPage";
 
 
 export const VagasContext = React.createContext();
@@ -127,6 +127,23 @@ export default function App() {
                 </AdminRoute>
               }
             />
+            <Route
+              path="/admin/vagas/criar"
+              element={
+                <AdminRoute>
+                  <VagaFormPage modo="admin" />
+                </AdminRoute>
+              }
+            />
+
+            <Route
+              path="/admin/vagas/:uuid/editar"
+              element={
+                <AdminRoute>
+                  <VagaFormPage modo="admin" />
+                </AdminRoute>
+              }
+            />
           <Route
             path="/superadmin/parceiros"
             element={
@@ -164,8 +181,6 @@ export default function App() {
                 element={<PagamentoErro />}
               />
               
-
-              {/* Retorno de pagamentos de anúncios de vagas */}
               <Route
                 path="/pagamento/vagas/sucesso"
                 element={<PagamentoSucessoVaga />}
@@ -178,11 +193,11 @@ export default function App() {
             <Route
               path="/anunciar-vaga"
               element={
-                  <CandidatoRoute>
-                      <AnunciarVaga />
-                  </CandidatoRoute>
+                <CandidatoRoute>
+                  <VagaFormPage modo="visitante" />
+                </CandidatoRoute>
               }
-            />  
+            />
             <Route
               path="/anunciar-vaga/:uuid/planos"
               element={
