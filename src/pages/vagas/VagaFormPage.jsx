@@ -205,7 +205,7 @@ export default function VagaFormPage({ modo = "admin" }) {
 
                 <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
 
-                    <div className="p-6 sm:p-8 text-gray-800">
+                    <div className="p-6 sm:p-8 text-gray-400">
                         <div className="flex items-center gap-3 mb-3">
                             <div className="p-3 bg-white/10 rounded-xl">
                                 <Briefcase size={24} />
@@ -220,7 +220,7 @@ export default function VagaFormPage({ modo = "admin" }) {
                                     : "Cadastrar vaga"}
                         </h1>
 
-                        <p className="text-slate-300 text-sm mt-2">
+                        <p className="text-slate-400 text-sm mt-2">
                             Preencha as informações da oportunidade.
                         </p>
                     </div>

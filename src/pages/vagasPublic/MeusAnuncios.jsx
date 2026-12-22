@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import api from "../../services/api";
-import capitalize from "../../utils/capitalize";
+import { capitalize } from "../../utils/Capitalize";
 
 export default function MeusAnuncios() {
     const navigate = useNavigate();
