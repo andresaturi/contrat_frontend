@@ -34,6 +34,7 @@ import MeusAnuncios from "./pages/vagasPublic/MeusAnuncios";
 import PagamentoErro from "./pages/servicos/PagamentoErro";
 import PagamentoSucessoVaga from "./pages/vagasPublic/PagamentoSucesso";
 import PagamentoErroVaga from "./pages/vagasPublic/PagamentoErro";
+import ServicoDetalhes from "./pages/servicos/ServicoDetalhes";
 
 
 export const VagasContext = React.createContext();
@@ -198,7 +199,11 @@ export default function App() {
                       <MeusAnuncios />
                   </CandidatoRoute>
               }
-            />    
+            />  
+            <Route
+                path="/servicos/:uuid"
+                element={<ServicoDetalhes />}
+            />  
           
           </Routes>
         </main>

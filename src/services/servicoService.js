@@ -26,13 +26,13 @@ const servicoService = {
 
     criar: async (dados) => {
         const { data } = await api.post("/servicos", dados);
-
         return data;
     },
 
     atualizar: async (uuid, dados) => {
-        const { data } = await api.put(`/servicos/${uuid}`, dados);
+        dados.append("_method", "PUT");
 
+        const { data } = await api.post(`/servicos/${uuid}`, dados);
         return data;
     },
 
