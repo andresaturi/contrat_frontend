@@ -97,14 +97,22 @@ export default function AdminCandidaturas() {
     try {
       setLoadingIA(c.uuid);
 
-      const { data } = await api.post(
+      await api.post(
         `/admin/candidaturas/${c.uuid}/compatibilidade`
-      );      
+      );
 
       await fetchCandidaturas();
       toast.success("Análise gerada com sucesso");
+
     } catch (error) {
-      toast.error("Erro ao gerar análise");
+      const { code, message } = error.response?.data || {};
+
+      if (code === "OPENAI_ERROR") {
+        toast.error(message || "Erro na integração com OpenAI.");
+      } else {
+        toast.error(message || "Erro ao gerar análise.");
+      }
+
     } finally {
       setLoadingIA(null);
     }
