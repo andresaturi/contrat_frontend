@@ -6,6 +6,7 @@ export default function VagaForm({
     estados,
     cidades,
     onEstadoChange,
+    origem = "admin",
     disabled = false,
     loading = false,
     onSubmit,
@@ -49,6 +50,14 @@ export default function VagaForm({
             )
         ) {
             novosErros.salario = "Informe o salário ou marque A combinar.";
+        }
+
+        if (origem === "visitante") {
+            const whatsapp = (value.whatsapp ?? "").replace(/\D/g, "");
+
+            if (whatsapp.length < 10 || whatsapp.length > 11) {
+                novosErros.whatsapp = "Informe um WhatsApp válido com DDD.";
+            }
         }
 
         setErros(novosErros);
@@ -273,7 +282,40 @@ export default function VagaForm({
                         placeholder="Ex: VA, VR, Plano de Saúde"
                         disabled={disabled || loading}
                     />
-                </div>
+                </div> 
+                {origem === "visitante" && (
+                    <div className="md:col-span-2">
+                        <label className={labelClass}>
+                            WhatsApp para contato *
+                        </label>
+
+                        <input
+                            type="tel"
+                            inputMode="numeric"
+                            className={`${inputClass} ${campoErro("whatsapp")}`}
+                            value={value.whatsapp ?? ""}
+                            onChange={(e) =>
+                                handleChange(
+                                    "whatsapp",
+                                    e.target.value.replace(/\D/g, "").slice(0, 11)
+                                )
+                            }
+                            placeholder="Ex: 16999999999"
+                            disabled={disabled || loading}
+                            required
+                        />
+
+                        {erros.whatsapp && (
+                            <p className="text-xs text-red-500 mt-1">
+                                {erros.whatsapp}
+                            </p>
+                        )}
+
+                        <p className="text-xs text-slate-400 mt-1">
+                            Informe o número com DDD.
+                        </p>
+                    </div>
+                )}             
 
             </div>
 

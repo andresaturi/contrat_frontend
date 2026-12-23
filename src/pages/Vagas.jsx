@@ -251,34 +251,21 @@ export default function Vagas() {
                   <div className="flex items-center gap-2">
                     <DollarSign className="w-4 h-4 text-slate-400 flex-shrink-0" />
                     <span className="text-slate-700 truncate">
-                      {v.salario || "A combinar"}
+                      {v.salario_a_combinar || v.salario == null
+                        ? "A combinar"
+                        : Number(v.salario).toLocaleString("pt-BR", {
+                            style: "currency",
+                            currency: "BRL"
+                          })}
                     </span>
-                  </div>
-
-                  {v.competencias && (
-                    <div className="flex items-center gap-2 col-span-1 sm:col-span-2 min-w-0">
-                      <Award className="w-4 h-4 text-slate-400 flex-shrink-0" />
-                      <span className="truncate text-slate-600">
-                        <strong className="text-slate-800 font-bold">Requisitos:</strong> {Capitalize(v.competencias)}
-                      </span>
-                    </div>
-                  )}
-
-                  {v.beneficios && (
-                    <div className="flex items-center gap-2 col-span-1 sm:col-span-2 min-w-0">
-                      <Gift className="w-4 h-4 text-slate-400 flex-shrink-0" />
-                      <span className="truncate text-slate-600">
-                        <strong className="text-slate-800 font-bold">Benefícios:</strong> {Capitalize(v.beneficios)}
-                      </span>
-                    </div>
-                  )}
+                  </div>                               
                 </div>
               </div>
 
               {/* BOTÃO INTERESSE */}
               <div className="pt-5 mt-auto">
                 <span className="w-full inline-flex items-center justify-center bg-empresa text-white group-hover:text-white font-bold py-2.5 rounded-xl text-sm border border-slate-100 group-hover:border-transparent transition-all shadow-sm">
-                  Tenho interesse
+                  Detalhes
                 </span>
               </div>
             </Link>

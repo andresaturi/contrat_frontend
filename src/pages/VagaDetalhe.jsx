@@ -187,6 +187,19 @@ export default function VagaDetalhe() {
   if (!vaga) return null;
 
   const isDisponivel = vaga.status === "Disponível";
+  const vagaVisitante = vaga.origem === "visitante";
+  const vagaAdmin = vaga.origem === "admin";
+
+  const whatsappAnunciante = vaga.whatsapp
+      ? vaga.whatsapp.replace(/\D/g, "")
+      : "";
+
+  const whatsappVisitanteLink =
+      vagaVisitante && whatsappAnunciante
+          ? `https://wa.me/55${whatsappAnunciante}?text=${encodeURIComponent(
+              `Olá, tenho interesse na vaga ${Capitalize(vaga.titulo)}.`
+          )}`
+          : "";
 
   return (
     <motion.div 
@@ -237,8 +250,17 @@ export default function VagaDetalhe() {
           </span>
 
           <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700">
-            <DollarSign className="w-3.5 h-3.5 text-slate-500" /> Salário: {vaga?.salario || "A combinar"}
-          </span>
+          <DollarSign className="w-3.5 h-3.5 text-slate-500" />
+
+          Salário: {
+            vaga.salario_a_combinar || vaga.salario == null
+              ? "A combinar"
+              : Number(vaga.salario).toLocaleString("pt-BR", {
+                  style: "currency",
+                  currency: "BRL"
+                })
+          }
+        </span>
           {vaga?.senioridade && (
             <span className="text-xs font-bold px-3 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-600">
               Nível: {vaga.senioridade}
@@ -248,8 +270,7 @@ export default function VagaDetalhe() {
 
         {/* DETALHES GERAIS */}
         <div className="space-y-6 text-slate-700 leading-relaxed">
-          <div>
-            <h2 className="text-base font-bold text-slate-900 mb-2 tracking-tight">Descrição da Vaga</h2>
+          <div>            
             <p className="whitespace-pre-line text-slate-600 font-medium text-sm md:text-base">
               {vaga?.descricao ? Capitalize(vaga.descricao) : "Nenhuma descrição fornecida."}
             </p>
@@ -282,30 +303,46 @@ export default function VagaDetalhe() {
 
         {/* BOTÕES E RECURSOS DE AÇÃO */}
         <div className="pt-6 border-t border-slate-100 space-y-4">
-          <div className="flex flex-wrap gap-3 items-center">
-            <button
-              onClick={abrirModal}
-              disabled={!isDisponivel}
-              className="inline-flex items-center gap-2 text-white font-bold px-6 py-3 rounded-xl transition shadow-md disabled:opacity-50 active:scale-[0.98]"
-              style={{
-                backgroundColor: empresa?.cor_primaria || "#2563eb",
-                boxShadow: isDisponivel ? `0 4px 14px ${empresa?.cor_primaria || "#2563eb"}33` : "none"
-              }}
-            >
-              <CheckCircle className="w-4 h-4" />
-              Candidatar
-            </button>
+          <div className="flex flex-wrap gap-3 items-center">            
 
-            {empresa.candidatura_whats && whatsappLink && (
-              <a
-                href={whatsappLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-xl transition shadow-md shadow-emerald-100 active:scale-[0.98]"
-              >
-                <MessageSquare className="w-4 h-4" />
-                Candidatar pelo WhatsApp
-              </a>
+            {/* WHATSAPP DO ANUNCIANTE */}
+            {vagaVisitante && whatsappVisitanteLink && (
+                <a
+                    href={whatsappVisitanteLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-xl transition shadow-md shadow-emerald-100 active:scale-[0.98]"
+                >
+                    <MessageSquare className="w-4 h-4" />
+                    Falar com anunciante
+                </a>
+            )}
+
+            {/* WHATSAPP DA EMPRESA */}
+            {vagaAdmin && empresa.candidatura_whats && whatsappLink && (
+              <>
+              <button
+                  onClick={abrirModal}
+                  disabled={!isDisponivel}
+                  className="inline-flex items-center gap-2 text-white font-bold px-6 py-3 rounded-xl transition shadow-md disabled:opacity-50 active:scale-[0.98]"
+                  style={{
+                    backgroundColor: empresa?.cor_primaria || "#2563eb",
+                    boxShadow: isDisponivel ? `0 4px 14px ${empresa?.cor_primaria || "#2563eb"}33` : "none"
+                  }}
+                >
+                  <CheckCircle className="w-4 h-4" />
+                  Candidatar
+                </button>
+                <a
+                    href={whatsappLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-xl transition shadow-md shadow-emerald-100 active:scale-[0.98]"
+                >
+                    <MessageSquare className="w-4 h-4" />
+                    Candidatar pelo WhatsApp
+                </a>
+              </>
             )}
 
             <div className="flex items-center gap-1.5 ml-0 sm:ml-auto">

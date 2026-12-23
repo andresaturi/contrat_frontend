@@ -10,6 +10,7 @@ export default function ServicoModal({
 }) {
     const [titulo, setTitulo] = useState("");
     const [descricao, setDescricao] = useState("");
+    const [whatsapp, setWhatsapp] = useState("");
     const [imagem, setImagem] = useState(null);
     const [preview, setPreview] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -22,16 +23,41 @@ export default function ServicoModal({
         if (servico) {
             setTitulo(servico.titulo || "");
             setDescricao(servico.descricao || "");
+            setWhatsapp(formatarWhatsapp(servico.whatsapp || ""));
             setPreview(servico.imagem_url || null);
         } else {
             setTitulo("");
             setDescricao("");
+            setWhatsapp("");
             setPreview(null);
         }
 
         setImagem(null);
         setErro("");
     }, [servico]);
+
+    // Formata o WhatsApp para exibição.
+    const formatarWhatsapp = (valor) => {
+        const numeros = valor.replace(/\D/g, "").slice(0, 11);
+
+        if (numeros.length <= 2) {
+            return numeros;
+        }
+
+        if (numeros.length <= 7) {
+            return `(${numeros.slice(0, 2)}) ${numeros.slice(2)}`;
+        }
+
+        if (numeros.length <= 10) {
+            return `(${numeros.slice(0, 2)}) ${numeros.slice(2, 6)}-${numeros.slice(6)}`;
+        }
+
+        return `(${numeros.slice(0, 2)}) ${numeros.slice(2, 7)}-${numeros.slice(7)}`;
+    };
+
+    const handleWhatsappChange = (e) => {
+        setWhatsapp(formatarWhatsapp(e.target.value));
+    };
 
     // Gerencia a prévia da nova imagem selecionada.
     useEffect(() => {
@@ -74,6 +100,14 @@ export default function ServicoModal({
         e.preventDefault();
 
         setErro("");
+
+        const whatsappNumeros = whatsapp.replace(/\D/g, "");
+
+        if (whatsappNumeros.length !== 10 && whatsappNumeros.length !== 11) {
+            setErro("Informe um WhatsApp válido com DDD.");
+            return;
+        }
+
         setLoading(true);
 
         try {
@@ -81,6 +115,7 @@ export default function ServicoModal({
 
             dados.append("titulo", titulo);
             dados.append("descricao", descricao);
+            dados.append("whatsapp", whatsappNumeros);
 
             if (imagem) {
                 dados.append("imagem", imagem);
@@ -106,24 +141,20 @@ export default function ServicoModal({
                 navigate(`/servicos/${uuid}/planos`);
             }
         } catch (error) {
-    console.error("Erro ao salvar serviço:", error);
+            console.error("Erro ao salvar serviço:", error);
 
-    console.log("Status:", error.response?.status);
-    console.log("Resposta da API:", error.response?.data);
-    console.log("Erros de validação:", error.response?.data?.errors);
+            const erros = error.response?.data?.errors;
 
-    const erros = error.response?.data?.errors;
-
-    if (erros) {
-        const mensagens = Object.values(erros).flat();
-        setErro(mensagens.join(" "));
-    } else {
-        setErro(
-            error.response?.data?.message ||
-            "Não foi possível salvar o serviço."
-        );
-    }
-
+            if (erros) {
+                const mensagens = Object.values(erros).flat();
+                setErro(mensagens.join(" "));
+            } else {
+                setErro(
+                    error.response?.data?.message ||
+                    error.message ||
+                    "Não foi possível salvar o serviço."
+                );
+            }
         } finally {
             setLoading(false);
         }
@@ -167,7 +198,27 @@ export default function ServicoModal({
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Descrição e informações de contato
+                            WhatsApp para contato
+                        </label>
+
+                        <input
+                            type="tel"
+                            value={whatsapp}
+                            onChange={handleWhatsappChange}
+                            required
+                            placeholder="(16) 99999-9999"
+                            maxLength={15}
+                            className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                        />
+
+                        <p className="text-xs text-gray-500 mt-1">
+                            Informe seu número com DDD. Esse contato será exibido para interessados no serviço.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Descrição e informações do serviço
                         </label>
 
                         <textarea
@@ -175,7 +226,7 @@ export default function ServicoModal({
                             onChange={(e) => setDescricao(e.target.value)}
                             required
                             rows={8}
-                            placeholder="Descreva o serviço, informações relevantes e formas de contato..."
+                            placeholder="Descreva o serviço e suas principais informações..."
                             className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:outline-none resize-y"
                         />
                     </div>

@@ -5,10 +5,11 @@ import {
     ArrowLeft,
     Briefcase,
     Sparkles,
-    RefreshCw,
+    MessageCircle,
 } from "lucide-react";
 
 import servicoService from "../../services/servicoService";
+import Capitalize from "../../utils/Capitalize";
 
 export default function ServicoDetalhes() {
     const { uuid } = useParams();
@@ -75,6 +76,14 @@ export default function ServicoDetalhes() {
         );
     }
 
+    const whatsapp = (servico.whatsapp || "").replace(/\D/g, "");
+
+    const whatsappLink = whatsapp
+        ? `https://wa.me/55${whatsapp}?text=${encodeURIComponent(
+            `Olá! Tenho interesse no serviço "${servico.titulo}". Gostaria de obter mais informações.`
+        )}`
+        : null;
+
     return (
         <div className="min-h-screen bg-slate-50">
             <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 md:py-12">
@@ -91,37 +100,27 @@ export default function ServicoDetalhes() {
                 <article className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
 
                     {/* Imagem principal */}
-                    <div className="relative w-full h-64 sm:h-80 md:h-[420px] bg-slate-100">
-                        {servico.imagem_url ? (
-                            <img
-                                src={servico.imagem_url}
-                                alt={servico.titulo}
-                                className="w-full h-full object-cover"
-                            />
-                        ) : (
-                            <div className="w-full h-full flex items-center justify-center">
-                                <Briefcase className="w-20 h-20 text-slate-300" />
-                            </div>
-                        )}
+                    {servico.imagem_url != null && (
+                        <div className="relative w-full h-64 sm:h-80 md:h-[420px] bg-slate-100">
+                                <img
+                                    src={servico.imagem_url}
+                                    alt={servico.titulo}
+                                    className="w-full h-full object-cover"
+                                />
+                        </div>
+                    )}
 
-                        <div className="absolute top-5 right-5">
+                    {/* Conteúdo */}
+                    <div className="p-6 sm:p-8 md:p-10">
+                        <div className="flex items-center justify-between mb-4">
                             <span className="inline-flex items-center gap-2 bg-white/95 text-emerald-700 border border-emerald-200 rounded-full px-3 py-1.5 text-xs font-bold shadow-sm">
                                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
                                 Disponível
                             </span>
-                        </div>
-                    </div>
-
-                    {/* Conteúdo */}
-                    <div className="p-6 sm:p-8 md:p-10">
-
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-600 mb-4">
-                            <Sparkles className="w-4 h-4" />
-                            Serviço divulgado
-                        </div>
+                        </div>                        
 
                         <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                            {servico.titulo}
+                            {Capitalize(servico.titulo)}
                         </h1>
 
                         <div className="w-16 h-1 bg-blue-600 rounded-full my-6" />
@@ -132,9 +131,28 @@ export default function ServicoDetalhes() {
                             </h2>
 
                             <div className="text-slate-600 text-base leading-relaxed whitespace-pre-line break-words">
-                                {servico.descricao}
+                                {Capitalize(servico.descricao)}
                             </div>
                         </section>
+
+                        {/* Contato via WhatsApp */}
+                        {whatsappLink && (
+                            <div className="mt-8 pt-6 border-t border-slate-100">
+                                <a
+                                    href={whatsappLink}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm font-bold transition shadow-sm"
+                                >
+                                    <MessageCircle className="w-5 h-5" />
+                                    Falar com anunciante pelo WhatsApp
+                                </a>
+
+                                <p className="text-xs text-slate-400 mt-3">
+                                    Entre em contato diretamente com o responsável pelo serviço.
+                                </p>
+                            </div>
+                        )}
 
                     </div>
                 </article>

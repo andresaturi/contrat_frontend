@@ -2,6 +2,12 @@ import React, { useState, useRef, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEmpresa } from "../context/EmpresaContext";
 import { Menu, X, User, Briefcase, Settings, LogOut, LayoutDashboard, ShieldCheck } from "lucide-react";
+import {
+  UserRound,
+  FileText,
+  BriefcaseBusiness,
+  Megaphone
+} from "lucide-react";
 
 const linkCls = (active) =>
   `px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
@@ -120,23 +126,24 @@ export default function Navbar() {
 
                   {isCandidato ? (
                     <>
-                      <Link to="/candidato" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                        <User className="w-4 h-4 text-slate-400" />
+                      <Link to="/candidato" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+                        <UserRound className="w-4 h-4 text-slate-400" />
                         Meus dados
                       </Link>
 
-                      <Link to="/candidaturas" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                        <Briefcase className="w-4 h-4 text-slate-400" />
+                      <Link to="/candidaturas" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+                        <FileText className="w-4 h-4 text-slate-400" />
                         Minhas candidaturas
                       </Link>
 
-                      <Link to="/meus-servicos" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                        <Briefcase className="w-4 h-4 text-slate-400" />
-                        Meus Serviços
+                      <Link to="/meus-servicos" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+                        <BriefcaseBusiness className="w-4 h-4 text-slate-400" />
+                        Meus serviços
                       </Link>
-                      <Link to="/meus-anuncios" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                        <Briefcase className="w-4 h-4 text-slate-400" />
-                        Minhas Vagas
+
+                      <Link to="/meus-anuncios" className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+                        <Megaphone className="w-4 h-4 text-slate-400" />
+                        Minhas vagas
                       </Link>
                     </>
                   ) : isAdmin ? (

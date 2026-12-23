@@ -20,6 +20,7 @@ const initialState = {
     salario: "",
     salario_a_combinar: false,
     beneficios: "",
+    whatsapp: "",
     status: "Disponível",
 };
 
@@ -61,6 +62,9 @@ export default function VagaFormPage({ modo = "admin" }) {
             salario_a_combinar: salarioACombinar,
             beneficios: nova.beneficios,
         };
+        if (visitante) {
+            payload.whatsapp = nova.whatsapp;
+        }
 
         if (!visitante) {
             payload.status = nova.status;
@@ -232,12 +236,14 @@ export default function VagaFormPage({ modo = "admin" }) {
                             estados={estados}
                             cidades={cidades}
                             onEstadoChange={carregarCidades}
+                            origem={visitante ? "visitante" : "admin"}
                             onSubmit={salvarVaga}
                             loading={salvando}
                             submitLabel={
                                 visitante ? "Continuar" : "Salvar vaga"
                             }
-                        />
+                        />                       
+                      
                     </div>
                 </div>
             </div>
